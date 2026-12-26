@@ -448,7 +448,9 @@ def from_array(array: np.ndarray, /, name: str | None = None) -> onnx.TensorProt
                 )
         return tensor
 
-    dtype = helper.np_dtype_to_tensor_dtype(array.dtype)
+    # raw_data is always little-endian, so the byte order of the array only
+    # matters to tobytes_little_endian below.
+    dtype = helper.np_dtype_to_tensor_dtype(array.dtype.newbyteorder("="))
     if dtype in {
         onnx.TensorProto.INT4,
         onnx.TensorProto.UINT4,

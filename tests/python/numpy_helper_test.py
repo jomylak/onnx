@@ -309,6 +309,17 @@ class TestNumpyHelper:
             [0xFE],
         )
 
+    @pytest.mark.parametrize("byteorder", ["<", ">"])
+    @pytest.mark.parametrize(
+        "dtype", [np.float16, np.float32, np.float64, np.int32, np.uint16, np.complex64]
+    )
+    def test_from_array_byte_order(self, dtype, byteorder) -> None:
+        expected = np.array([[1, 2], [3, 4]], dtype=dtype)
+        array = expected.astype(expected.dtype.newbyteorder(byteorder))
+        tensor = numpy_helper.from_array(array)
+        assert tensor == numpy_helper.from_array(expected)
+        np.testing.assert_array_equal(numpy_helper.to_array(tensor), expected)
+
     def test_from_array_object_invalid_type(self) -> None:
         a = np.array([42], dtype=object)
         with pytest.raises(NotImplementedError, match="int"):
